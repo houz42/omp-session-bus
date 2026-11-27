@@ -575,13 +575,6 @@ export default function sessionBus(pi: API): void {
     if (generation !== epoch) return;
     const sessionId = ctx.sessionManager.getSessionId();
     try {
-      if (ctx.mode === "tui") {
-        rendererLoading ??= import("./host-renderer.ts").then((module) => {
-          renderer = module.sessionBusRenderer;
-        });
-        await rendererLoading;
-      }
-      if (generation !== epoch) return;
       const started = await SessionTransport.start({
         info: () => ({
           sessionId,
@@ -605,6 +598,22 @@ export default function sessionBus(pi: API): void {
       if (generation !== epoch) return;
       unavailable = `Session bus unavailable: ${errorText(error)}`;
       ctx.ui.notify(unavailable, "error");
+    }
+    // Load presentation independently; failure must not take the socket offline.
+    if (ctx.mode === "tui" && generation === epoch && !rendererLoading) {
+      rendererLoading = import("./host-renderer-19.ts")
+        .catch(() => import("./host-renderer.ts"))
+        .then((module) => {
+          renderer = module.sessionBusRenderer;
+        })
+        .catch((error) => {
+          if (generation === epoch)
+            ctx.ui.notify(
+              `Session bus renderer unavailable: ${errorText(error)}`,
+              "warning",
+            );
+        });
+      await rendererLoading;
     }
   }
 

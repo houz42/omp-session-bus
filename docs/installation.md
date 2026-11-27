@@ -4,7 +4,7 @@ omp-session-bus installs from GitHub over HTTPS, and the install command pins an
 
 ## Prerequisites
 
-- **omp 18.2.6 or 18.12.6.** The plugin registers the same `session_bus` tool on both (verified on each), so `--tools session_bus` launch filtering works on either. On 18.2.6 omp's native `hub` tool keeps working unchanged alongside it; on 18.12.6 there is no native hub. Versions between 18.2.6 and 18.12.6 are unverified; no claim is made for other/latest omp versions.
+- **omp 18.2.6, 18.12.6, or 19.2.1.** See the [host compatibility table](../README.md#supported-omp-versions). The plugin registers the same `session_bus` tool on these hosts and does not change native coordination tools.
 - **Node >= 22.18** for development and tests (see [CONTRIBUTING.md](../CONTRIBUTING.md)); the plugin itself runs inside the omp host.
 - **Linux or macOS.** Windows is not supported — the transport and board store rely on Unix domain sockets and POSIX permission bits.
 
@@ -93,4 +93,4 @@ Then restart omp. Uninstall does not delete the storage directories; remove them
 
 The extension registers the `session_bus` tool in the extension factory at omp startup, and the `/sessions` command and socket transport when a session starts. After install, upgrade, link, uninstall, or configuration changes, **restart omp** for changes to take effect.
 
-Because the tool registers before any session starts, launching omp with `--tools session_bus` works on both supported versions.
+Because the tool registers before any session starts, launching omp with `--tools session_bus` works on supported versions.

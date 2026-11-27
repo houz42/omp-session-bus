@@ -30,23 +30,23 @@ On the receiver, the message lands as the native `irc:incoming` card — sender 
 
 ## Requirements
 
-- omp **18.2.6** or **18.12.6** (intermediate versions unverified).
+- omp **18.2.6**, **18.12.6**, or **19.2.1**.
 - Linux or macOS. Windows is not supported (Unix domain sockets and POSIX permissions are load-bearing).
 - One machine, one Unix user. There is no remote-machine transport and no cross-user messaging.
 
 ## Supported omp versions
 
-Two omp generations are supported. The plugin registers the same `session_bus` tool on both; omp's native coordination tools differ between them and are never touched. Versions between the two are unverified.
+The plugin registers the same `session_bus` tool on each supported host. Native coordination tools are never touched.
 
 | omp     | Status                                                                                                                                                     |
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 18.2.6  | Verified.                                                                                                                                                  |
 | 18.12.6 | Verified: RPC sessions/topics, TUI topics with native IRC-card rendering, and cross-version DM (18.12.6 sender with `await:true` → 18.2.6 receiver reply). |
+| 19.2.1  | Verified: interactive startup, session discovery, and retained-node tool output.                                                                           |
 
 Notes:
 
-- The `session_bus` tool registers in the extension factory before `session_start`, so `--tools session_bus` filtering works on both versions.
-- Intermediate omp versions (between 18.2.6 and 18.12.6) are unverified — no claim either way.
+- The `session_bus` tool registers in the extension factory before `session_start`, so `--tools session_bus` filtering works on supported versions.
 - No claim is made that any other/latest omp version works. Compatibility sections here change only when a version is actually verified.
 
 ## Install

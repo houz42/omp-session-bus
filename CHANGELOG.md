@@ -2,6 +2,10 @@
 
 Notable behavior changes in omp-session-bus. Dates are not tracked here; versions map to the repository history.
 
+## Unreleased
+
+- Support omp 19.2 tool rendering while preserving the pre-19.2 adapter. The socket starts independently of optional UI modules; a renderer import failure no longer disables session discovery or messaging.
+
 ## 0.6.0
 
 - Cross-session direct messages, broadcasts, and awaited replies include the sender's title captured at send time. Titles are display labels, never routing keys or authenticated identities.

@@ -51,3 +51,10 @@ declare module "@oh-my-pi/pi-tui/render" {
   export function truncateToWidth(text: string, width: number): string;
   export function wrapTextWithAnsi(text: string, width: number): string[];
 }
+
+declare module "@oh-my-pi/pi-tui/jsx-runtime" {
+  export function jsx(
+    type: "text" | "col",
+    props: Readonly<Record<string, unknown>>,
+  ): unknown;
+}

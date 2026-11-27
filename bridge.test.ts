@@ -11,7 +11,7 @@ type API = Parameters<typeof extension>[0];
 type Context = Parameters<Parameters<API["on"]>[1]>[1];
 type Tool = Parameters<API["registerTool"]>[0];
 
-async function fixture() {
+async function fixture(mode?: Context["mode"]) {
   const directory = await mkdtemp(
     join(process.platform === "darwin" ? "/tmp" : tmpdir(), "omp-bridge-"),
   );
@@ -20,13 +20,16 @@ async function fixture() {
   const handlers = new Map<string, Parameters<API["on"]>[1]>();
   const injected: Array<Parameters<API["sendMessage"]>[0]> = [];
   let tool: Tool | undefined;
+  const notices: string[] = [];
   const context: Context = {
     cwd: directory,
+    mode,
     isIdle: () => true,
     sessionManager: { getSessionId: () => "saved-session" },
     ui: {
-      notify: (text) => {
-        throw new Error(text);
+      notify: (text, level) => {
+        if (level === "error") throw new Error(text);
+        notices.push(text);
       },
     },
   };
@@ -53,6 +56,7 @@ async function fixture() {
   return {
     directory,
     context,
+    notices,
     injected,
     tool,
     handlers,
@@ -64,6 +68,25 @@ async function fixture() {
     },
   };
 }
+
+test("TUI socket discovery survives an unavailable renderer", async () => {
+  // Node has no host-bundled TUI packages, so both renderer imports fail.
+  const f = await fixture("tui");
+  try {
+    assert.match(f.notices.join("\n"), /Session bus renderer unavailable/);
+    const result = await f.tool.execute(
+      "list",
+      { op: "sessions" },
+      undefined,
+      undefined,
+      f.context,
+    );
+    assert.equal(result.isError, undefined);
+    assert.match(result.content[0].text, /bridge.*session:|session:.*bridge/);
+  } finally {
+    await f.close();
+  }
+});
 
 test("await accepts the next peer message without replyTo; later messages inject once", async () => {
   const f = await fixture();
